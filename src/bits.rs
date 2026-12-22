@@ -18,6 +18,7 @@ impl From<ParseError> for BitOpError {
     }
 }
 
+// TODO: At some point instead of returning only as bits, return as the base given
 pub fn perform_operations(b1: &str, b2: &str) -> Result<(String, String, String), BitOpError> {
     let base1 = base_converter::detect_base(b1)?;
     let val1 = base_converter::parse_value(b1, base1)?;
