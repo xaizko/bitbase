@@ -6,15 +6,6 @@ pub enum Base {
 }
 
 impl Base {
-    // Helper function to display in string
-    pub fn label(&self) -> &'static str {
-        match self {
-            Base::Binary => "binary",
-            Base::Decimal => "decimal",
-            Base::Hexadecimal => "hexadecimal",
-        }
-    }
-
     pub fn radix(&self) -> u32 {
         match self {
             Base::Binary => 2,
@@ -82,7 +73,7 @@ pub fn detect_base(value: &str) -> Result<Base, DetectError> {
 }
 
 // This function parses the string into an integer
-fn parse_value(value: &str, base: Base) -> Result<u64, ParseError> {
+pub fn parse_value(value: &str, base: Base) -> Result<u64, ParseError> {
     // Input cleaning
     let trimmed = value.trim();
     let lower = trimmed.to_ascii_lowercase();
