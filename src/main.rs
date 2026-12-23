@@ -1,42 +1,58 @@
-use std::env;
+use clap::{Parser, Subcommand};
+use std::process;
+
+use crate::bits::perform_operations;
 
 mod base_converter;
 mod bits;
 
+#[derive(Parser)]
+#[command(name = "bitbase", about = "Multitool with a base converter and bitwise inspector")]
+struct Cli {
+    #[command(subcommand)]
+    command: Commands,
+}
+
+#[derive(Subcommand)]
+enum Commands {
+    /// Convert a number between binary, decimal, and hex
+    Base {
+        /// Input value (e.g. 255, 0xFF, 0b1010)
+        value: String,
+    },
+    /// Run bitwise operations between two values
+    Bits {
+        /// First value (e.g. 0b1010)
+        value: String,
+        /// Second value / mask (e.g. 0b1100)
+        #[arg(long)]
+        mask: String,
+    },
+}
+
 fn main() {
-    let args: Vec<String> = env::args().collect();
+    let cli = Cli::parse();
 
-    // Test for base_converter.rs
-    // // Temp guarantee of a number
-    // let Some(raw) = args.get(2) else {
-    //     eprintln!("Usage: <program> <cmd> <value>");
-    //     return;
-    // };
-
-    // // Test base detector
-    // if let Ok(base) = base_converter::detect_base(raw) {
-    //     println!("The base is {}", base.label());
-    // }
-
-    // match base_converter::get_diff_bases(raw) {
-    //     Ok(bases) => println!("dec: {} | hex: {} | bin: {}", bases.0, bases.1, bases.2),
-    //     Err(err) => {
-    //         eprintln!("Error: {err:?}");
-    //         std::process::exit(1);
-    //     }
-    // }
-
-    // Test for bits.rs
-    let (Some(arg1), Some(arg2)) = (args.get(2), args.get(3)) else {
-        eprintln!("Usage: <program> bits <value> <mask>");
-        return;
-    };
-
-    match bits::perform_operations(arg1, arg2) {
-        Ok(masks) => println!("and: {} | or: {} | xor: {}", masks.0, masks.1, masks.2),
-        Err(err) => {
-            eprintln!("Error: {err:?}");
-            std::process::exit(1);
+    match cli.command {
+        Commands::Base { value } => {
+            match base_converter::get_diff_bases(&value) {
+                Ok((dec, hex, bin)) => println!("dec: {dec} | hex: {hex} | bin: {bin}"),
+                Err(err) => {
+                    eprintln!("Error: {err:?}");
+                    process::exit(1);
+                }
+            }
+        }
+        Commands::Bits {value, mask} => {
+            match perform_operations(&value, &mask) {
+                Ok((and_s, or_s, xor_s)) => {
+                    println!("and: {and_s} | or: {or_s} | xor: {xor_s}");
+                } 
+                Err(err) => {
+                    eprintln!("Error: {err:?}");
+                    process::exit(1);
+                }
+            }
         }
     }
 }
