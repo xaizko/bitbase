@@ -24,3 +24,29 @@ fn detect_base_rejects_empty_and_invalid_inputs() {
     assert_eq!(base_converter::detect_base("0xZZ"), Err(DetectError::UnsupportedPrefix));
     assert_eq!(base_converter::detect_base("-5"), Err(DetectError::UnsupportedPrefix));
 }
+
+// Base conversion tests
+#[test]
+fn get_diff_bases_round_trips_equivalent_values(){
+    let from_dec = base_converter::get_diff_bases("255").unwrap();
+    let from_hex = base_converter::get_diff_bases("0xFF").unwrap();
+    let from_bin = base_converter::get_diff_bases("0b11111111").unwrap();
+
+    assert_eq!(from_dec, from_hex);
+    assert_eq!(from_hex, from_bin);
+    assert_eq!(from_dec.0, "255");
+}
+
+#[test]
+fn get_diff_bases_rejects_overflow_and_empty() {
+    assert!(matches!(
+        base_converter::get_diff_bases(""),
+        Err(ConversionError::Detect(DetectError::Empty))
+    ));
+
+    let overflow = "18446744073709551616";
+    assert!(matches!(
+        base_converter::get_diff_bases(overflow),
+        Err(ConversionError::Parse(ParseError::InvalidNumber))
+    ));
+}
