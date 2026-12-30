@@ -50,3 +50,30 @@ fn get_diff_bases_rejects_overflow_and_empty() {
         Err(ConversionError::Parse(ParseError::InvalidNumber))
     ));
 }
+
+// Bitwise operations
+
+#[test]
+fn perform_operations_matches_truth_table() {
+    let (and_s, or_s, xor_s) = bits::perform_operations("0b1010", "0b1100").unwrap();
+    assert_eq!(and_s, "0b1000");
+    assert_eq!(or_s, "0b1110");
+    assert_eq!(xor_s, "0b110"); 
+}
+
+#[test]
+fn perform_operations_indentities_and_mixed_bases() {
+    let (and_s, or_s, xor_s) = bits::perform_operations("0b1010", "0").unwrap();
+    assert_eq!(and_zero, "0b0");
+    assert_eq!(or_zero, "0b1010");
+    assert_eq!(xor_zero, "0b1010");
+
+    let (_, _, xor_self) = bits::perform_operations("0xFF", "255").unwrap();
+    assert_eq!(xor_self, "0b0");
+}
+
+#[test]
+fn perform_operations_propagates_errors() {
+    let err = bits::perform_operations("", "0b1100").unwrap_err();
+    assert!(matches!(err, BitOpError::Detect(DetectError::Empty)));
+}
